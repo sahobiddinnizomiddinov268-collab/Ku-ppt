@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b8f">
+<link rel="manifest" href="manifest.json">
+<title>KU PPT</title>
+<style>
+:root{--blue:#173b8f;--light:#eef3ff;--ink:#182238;--muted:#65718a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f6fb;color:var(--ink)}
+header{background:linear-gradient(135deg,#173b8f,#3568d4);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:28px}header p{margin:5px 0 0;opacity:.9}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:white;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 5px 18px #14254a0c}
+h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8deeb;border-radius:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:12px;background:var(--blue);color:white;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#e9efff;color:var(--blue)}button.danger{background:#fff0f0;color:#a22}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+.role{padding:18px;border:1px solid #d8e1f5;border-radius:14px;background:#f8faff;color:var(--blue);font-weight:750}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.item{border:1px solid #e3e8f2;border-radius:13px;padding:13px;margin:10px 0}
+.item h3{margin:0 0 5px;font-size:16px}.pill{display:inline-block;background:#eaf0ff;color:#234b9d;padding:4px 8px;border-radius:30px;font-size:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}nav button{flex:1;min-width:110px}
+footer{text-align:center;color:#778198;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>KU PPT</h1><p>Prezentatsiya yaratish va baholash platformasi</p></header>
+<main>
+<section id="welcome" class="card">
+<h2>Kim sifatida kirmoqchisiz?</h2>
+<div class="row">
+<button class="role" onclick="choose('student')">🎓 Talaba</button>
+<button class="role" onclick="choose('teacher')">👩‍🏫 Ustoz</button>
+</div>
+<p class="muted">Demo versiya: ma’lumotlar faqat shu qurilma va brauzerda saqlanadi.</p>
+</section>
+<section id="profile" class="card hidden">
+<h2 id="profileTitle">Profil</h2>
+<label>Ism-familiya</label><input id="name" placeholder="Ism Familiya">
+<label id="extraLabel">Guruh</label><input id="extra" placeholder="Masalan: KX-ต">
+<button onclick="enterApp()">Davom etish</button>
+</section>
+<section id="app" class="hidden">
+<div class="card">
+<h2 id="hello">Xush kelibsiz</h2>
+<nav><button class="secondary" onclick="showTab('create')">+ Prezentatsiya</button><button class="secondary" onclick="showTab('list')">Mening ishlarim</button><button class="secondary" id="teacherTab" onclick="showTab('review')">Baholash</button></nav>
+</div>
+<section id="create" class="card hidden">
+<h2>Yangi prezentatsiya</h2>
+<label>Mavzu</label><input id="topic" placeholder="Prezentatsiya mavzusi">
+<label>Fan</label><input id="subject" placeholder="Fan nomi">
+<div id="slides"></div>
+<button class="secondary" onclick="addSlide()">+ Slayd qo‘shish</button>
+<button onclick="savePresentation()" style="margin-top:12px">Saqlash</button>
+</section>
+<section id="list" class="card hidden"><h2>Prezentatsiyalarim</h2><div id="myList"></div></section>
+<section id="review" class="card hidden"><h2>Talabalar ishlarini ko‘rish</h2><div id="reviewList"></div></section>
+</section>
+</main>
+<footer>KU PPT • Sinov versiyasi</footer>
+<script>
+let role='',profile={},slides=0;
+const getData=()=>JSON.parse(localStorage.getItem('ku_ppt_data')||'[]');
+const putData=d=>localStorage.setItem('ku_ppt_data',JSON.stringify(d));
+function choose(r){role=r;document.getElementById('welcome').classList.add('hidden');document.getElementById('profile').classList.remove('hidden');document.getElementById('profileTitle').textContent=r==='student'?'Talaba profili':'Ustoz profili';document.getElementById('extraLabel').textContent=r==='student'?'Guruh yoki kurs':'Fan yoki kafedra';document.getElementById('extra').placeholder=r==='student'?'Masalan: KX-101':'Masalan: Informatika'}
+function enterApp(){let n=document.getElementById('name').value.trim(),e=document.getElementById('extra').value.trim();if(!n){alert('Ismingizni kiriting');return}profile={name:n,extra:e,role};localStorage.setItem('ku_ppt_profile',JSON.stringify(profile));document.getElementById('profile').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('hello').textContent='Xush kelibsiz, '+n;document.getElementById('teacherTab').classList.toggle('hidden',role!=='teacher');showTab(role==='teacher'?'review':'create')}
+function showTab(t){['create','list','review'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));if(t==='list')renderMine();if(t==='review')renderReview()}
+function addSlide(){slides++;let d=document.createElement('div');d.className='item';d.innerHTML='<h3>Slayd '+slides+'</h3><label>Sarlavha</label><input class="stitle" placeholder="Slayd sarlavhasi"><label>Matn</label><textarea class="sbody" placeholder="Slayd matni..."></textarea>';document.getElementById('slides').appendChild(d)}
+function savePresentation(){let topic=document.getElementById('topic').value.trim(),subject=document.getElementById('subject').value.trim();if(!topic){alert('Mavzuni kiriting');return}let ss=[...document.querySelectorAll('#slides .item')].map(x=>({title:x.querySelector('.stitle').value,body:x.querySelector('.sbody').value}));if(!ss.length){alert('Kamida bitta slayd qo‘shing');return}let d=getData();d.push({id:Date.now(),topic,subject,slides:ss,student:profile.name,group:profile.extra,grade:null,comment:'',teacher:''});putData(d);document.getElementById('topic').value='';document.getElementById('subject').value='';document.getElementById('slides').innerHTML='';slides=0;alert('Prezentatsiya saqlandi');showTab('list')}
+function renderMine(){let d=getData().filter(x=>x.student===profile.name);document.getElementById('myList').innerHTML=d.length?d.map(x=>`<div class="item"><h3>${esc(x.topic)}</h3><span class="pill">${esc(x.subject||'Fan ko‘rsatilmagan')}</span><p>${x.slides.length} ta slayd</p><p><b>Baho:</b> ${x.grade===null?'Hali baholanmagan':x.grade+'/10'}</p><p>${esc(x.comment||'Izoh yo‘q')}</p></div>`).join(''):'Hozircha prezentatsiya yo‘q.'}
+function renderReview(){let d=getData();document.getElementById('reviewList').innerHTML=d.length?d.map(x=>`<div class="item"><h3>${esc(x.topic)}</h3><p>${esc(x.student)} • ${esc(x.group||'Guruh yo‘q')}</p>${x.slides.map((s,i)=>`<p><b>${i+1}. ${esc(s.title)}</b><br>${esc(s.body)}</p>`).join('')}<label>Baho (0–10)</label><input type="number" min="0" max="10" id="g${x.id}" value="${x.grade??''}"><label>Izoh</label><textarea id="c${x.id}">${esc(x.comment||'')}</textarea><button onclick="grade(${x.id})">Bahoni saqlash</button></div>`).join(''):'Hozircha topshirilgan ish yo‘q.'}
+function grade(id){let g=document.getElementById('g'+id).value;if(g===''||+g<0||+g>10){alert('0 dan 10 gacha baho kiriting');return}let d=getData(),x=d.find(a=>a.id===id);x.grade=+g;x.comment=document.getElementById('c'+id).value;x.teacher=profile.name;putData(d);alert('Baho saqlandi');renderReview()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
